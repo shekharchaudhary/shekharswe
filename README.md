@@ -7,7 +7,7 @@ Open `index.html` directly or run `python3 -m http.server 8000` and visit http:/
 - Edit the introduction, bio, and links in `index.html`.
 - Layout, typography, and responsive styles are in `style.css`.
 - `site.js` displays Pacific time.
-- `sculpture.js` draws three interactive particle sculptures. In About Me, sculptures rotate and advance every six seconds. Hover to pause autoplay and move the pointer to spin the sculpture. Automatic and manual changes use a holographic particle reveal. Reduced motion disables autoplay.
+- `sculpture.js` draws three interactive particle sculptures and a fourth holographic portrait from the light samples in `portrait.js`. Move the pointer horizontally across half the portrait canvas to orbit the loose particles and lighting 360 degrees. The portrait itself tilts gently to keep the face visible from every angle. In About Me, sculptures rotate and advance every six seconds. Hover to pause autoplay and move the pointer to spin the sculpture. Automatic and manual changes use a holographic particle reveal. Reduced motion disables autoplay.
 - Geist and IBM Plex Mono are self-hosted. Their licenses are included in `fonts/`.
 - `waterfall.js` animates the default text artwork. Edit `terms` to change the text. The homepage waterfall starts paused. Use its play button to start the animation.
 - `vendor/pretext.js` bundles prepareWithSegments and layoutWithLines from @chenglou/pretext 1.0.0 for offline use. Its license is included in vendor/.
