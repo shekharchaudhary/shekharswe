@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shekhar Chaudhary — AI Engineer</title>
 <meta name="description" content="Shekhar Chaudhary, AI engineer in the San Francisco Bay Area. Focused on AI agents, retrieval systems, and evaluation.">
-<link rel="icon" href="mark.svg">
+<link rel="icon" type="image/svg+xml" sizes="any" href="mark.svg?v=3">
 <script defer src="vendor/pretext.js"></script>
-<script defer src="waterfall.js"></script>
 <script defer src="sculpture.js"></script>
 <link rel="stylesheet" href="style.css">
 <script defer src="site.js"></script>
-<script defer src="name.js"></script>
+<script defer src="name.js?v=6"></script>
 <link rel="stylesheet" href="lessons.css">
 <script defer src="lessons.js"></script>
+<script defer src="waterfall.js"></script>
 </head>
 <body>
 <main>
@@ -25,8 +25,20 @@
 <div class="stage">
 <div class="intro">
 <div class="role">AI Engineer</div>
-<h1><span>Shekhar Chaudhary</span></h1>
-<p>I build AI agents and retrieval systems, and design evaluations to find out where they fail.</p>
+<h1>
+<button class="name-trigger" type="button" aria-label="Shekhar Chaudhary, drop a word from the waterfall">
+<span>Shekhar Chaudhary</span>
+<span class="name-hint" aria-hidden="true">
+<span class="hint-copy">Hover<span> to drop a word</span></span>
+<svg width="40" height="32" viewBox="0 0 40 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+<path class="hint-curve" pathLength="1" d="M2 7 C32 -1 42 14 19 28"/>
+<path d="M20 21 18 29 26 29"/>
+<circle r="2.2" fill="currentColor" stroke="none"/>
+</svg>
+</span>
+</button>
+</h1>
+<p>I build and evaluate AI agents and retrieval systems. When they fail, I find and fix the root cause.</p>
 <a class="action" href="#about">About me <span>↓</span></a>
 </div>
 <div class="art">
@@ -41,15 +53,16 @@
 <div class="art">
 <canvas aria-hidden="true"></canvas>
 <div class="controls">
-<button aria-label="Previous sculpture">←</button>
+<button aria-label="Previous sculpture"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M14 8H2m5-5L2 8l5 5"/></svg></button>
 <output>01 / 03</output>
-<button aria-label="Next sculpture">→</button>
+<button aria-label="Next sculpture"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M2 8h12m-5-5 5 5-5 5"/></svg></button>
 </div>
 </div>
 <div class="bio">
 <h2>About me</h2>
-<p>I'm Shekhar, an AI engineer based in the San Francisco Bay Area. I work across Python, TypeScript, React, Next.js, and Swift.</p>
-<p>My current focus is evaluation. When an AI answer is wrong, I want to know whether the system found the wrong source, misread the right one, or got a bad grade from the evaluator.</p>
+<p>I’m based in the San Francisco Bay Area and work across the stack, from Python services to web and iOS apps.</p>
+<p>In my <a class="lab-link" href="https://github.com/shekharchaudhary/ai-evaluation-lab/tree/main/experiments/001-judge-position-bias">AI Evaluation Lab</a>, I built a grader that always picked the first answer. Swapping the order alone cut its agreement with humans from 8 of 12 pairs to 3. That’s why I check for position bias before trusting model rankings.</p>
+<p class="stack">Python · TypeScript · React · Next.js · Swift</p>
 <a class="action" href="https://github.com/shekharchaudhary">Find me on GitHub <span>↗</span></a>
 <a class="learn-link" href="#learn">How AI works ↓</a></div>
 </section>

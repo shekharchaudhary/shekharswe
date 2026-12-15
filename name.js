@@ -1,10 +1,29 @@
 // Sample the actual heading font so each particle settles inside a letter.
 function setupNamePulse(heading) {
   const label = heading.querySelector('span')
+  const hint = heading.querySelector('.name-hint')
+  if(!matchMedia('(hover: hover)').matches) hint.querySelector('.hint-copy').firstChild.data = 'Tap'
   const layer = document.createElement('canvas')
   layer.setAttribute('aria-hidden','true')
   const pen = layer.getContext('2d')
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+  const icon = document.querySelector('link[rel="icon"]')
+  const restingIcon = icon.getAttribute('href')
+  const forcedColors = matchMedia('(forced-colors: active)')
+  let iconTimer
+  function restoreIcon(){
+    clearTimeout(iconTimer)
+    if(icon.getAttribute('href') !== restingIcon) icon.href = restingIcon
+    if(document.hidden || reducedMotion.matches || forcedColors.matches) return
+    iconTimer = setTimeout(()=>{
+      icon.href = 'mark-blink.svg?v=3'
+      iconTimer = setTimeout(restoreIcon, 240)
+    }, 4000 + Math.random()*2400)
+  }
+  document.addEventListener('visibilitychange',restoreIcon)
+  reducedMotion.addEventListener('change',restoreIcon)
+  forcedColors.addEventListener('change',restoreIcon)
+  restoreIcon()
   let frame
 
   function reset(){
@@ -14,12 +33,26 @@ function setupNamePulse(heading) {
   }
 
   function pulse(event){
-    if(event.pointerType==='touch' || reducedMotion.matches || matchMedia('(forced-colors: active)').matches) return
+    if(event.type==='pointerenter' && (event.pointerType==='touch' || reducedMotion.matches || forcedColors.matches)) return
     if(layer.isConnected) return
+    hint.remove()
+    if(reducedMotion.matches || forcedColors.matches){
+      heading.dispatchEvent(new Event('namepulseend',{bubbles:true}))
+      return
+    }
+    clearTimeout(iconTimer)
+    icon.href = 'mark-closeup.svg'
+    iconTimer = setTimeout(()=>{
+      icon.href = 'mark-wink.svg?v=5'
+    }, 160)
     const style = getComputedStyle(label)
     const w = label.offsetWidth, h = label.offsetHeight
     const size = parseFloat(style.fontSize)
-    if(h>size*1.5) return
+    if(h>size*1.5){
+      restoreIcon()
+      heading.dispatchEvent(new Event('namepulseend',{bubbles:true}))
+      return
+    }
     const marker = document.createElement('i')
     marker.style.display='inline-block'
     label.append(marker)
@@ -87,6 +120,7 @@ function setupNamePulse(heading) {
       if(reducedMotion.matches) return reset()
       if(progress>=1){
         reset()
+        if(event.type==='click') restoreIcon()
         heading.dispatchEvent(new Event('namepulseend',{bubbles:true}))
         return
       }
@@ -102,7 +136,11 @@ function setupNamePulse(heading) {
     draw(start)
   }
   heading.addEventListener('pointerenter',pulse)
+  heading.addEventListener('click',pulse)
+  heading.addEventListener('pointerleave',restoreIcon)
   heading.addEventListener('pointercancel',reset)
+  heading.addEventListener('pointercancel',restoreIcon)
+  window.addEventListener('blur',restoreIcon)
   window.addEventListener('resize',reset)
 }
-setupNamePulse(document.querySelector('h1'))
+setupNamePulse(document.querySelector('.name-trigger'))

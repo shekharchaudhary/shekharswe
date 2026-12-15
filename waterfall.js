@@ -4,9 +4,7 @@ function createWaterfall(canvas, ctx, motion) {
   const font = '12px Plex, monospace'
   const terms = [
     // Agents and language models
-    'AI Agents', 'LLMs', 'Transformer', 'RAG', 'Agent Harness', 'Guardrails',
-    'Inference', 'Distillation', 'Embeddings', 'Evaluation', 'Quantization',
-    'KV Caching', 'Indexing', 'Tool Calling', 'Agent Memory', 'MCP',
+    'AI Agents', 'LLMs', 'Indexing', 'Tool Calling', 'Agent Memory', 'MCP',
     'Planning', 'ReAct', 'Orchestration', 'Multi-Agent Systems', 'Routing',
     'Function Calling', 'Structured Outputs', 'Human Feedback', 'Tool Use',
     'Context Engineering', 'Prompt Chaining', 'Agent Loops', 'A2A',
@@ -15,7 +13,7 @@ function createWaterfall(canvas, ctx, motion) {
     'Multi-Head Attention', 'Context Window', 'RoPE', 'LayerNorm',
     'Mixture of Experts', 'Cross-Attention', 'Neural Networks', 'BPE',
     'Gradient Descent', 'Backpropagation', 'Pretraining', 'Fine-Tuning',
-    'LoRA', 'QLoRA', 'RLHF', 'DPO', 'PPO', 'Reward Models', 'Alignment',
+    'QLoRA', 'DPO', 'PPO', 'Reward Models', 'Alignment',
     'Synthetic Data', 'Transfer Learning', 'SFT', 'Loss Functions',
     // Retrieval and generation
     'Vector Search', 'Chunking', 'Reranking', 'Semantic Search', 'BM25',
@@ -25,7 +23,7 @@ function createWaterfall(canvas, ctx, motion) {
     'Multimodal AI', 'Diffusion Models', 'Vision Transformers', 'CLIP',
     // Serving, evaluation and reliability
     'Model Serving', 'Batching', 'FlashAttention', 'Prefix Caching',
-    'Speculative Decoding', 'Tensor Parallelism', 'vLLM', 'Throughput',
+    'Tensor Parallelism', 'vLLM', 'Throughput',
     'Latency', 'Tokens per Second', 'Model Compression', 'LLMOps',
     'LLM-as-a-Judge', 'Calibration', 'Precision', 'Recall', 'F1 Score',
     'Hallucination', 'Faithfulness', 'Benchmarking', 'Position Bias',
@@ -67,42 +65,94 @@ function createWaterfall(canvas, ctx, motion) {
   canvas.addEventListener('pointerleave',blurLens)
   canvas.addEventListener('pointercancel',blurLens)
 
+  const home = document.querySelector('#home')
+  const topics = new Map(Array.from(document.querySelectorAll('#topics button'),b=>[b.textContent,b]))
+  function labelLink(button,title){
+    button.replaceChildren(title)
+    const icon = document.createElement('sup')
+    icon.className = 'term-icon'
+    icon.setAttribute('aria-hidden','true')
+    icon.textContent = 'i'
+    button.append(icon)
+    button.setAttribute('aria-label','Learn about '+title)
+    button.onclick = ()=>{
+      const topic = topics.get(title)
+      topic.click()
+      topic.focus({preventScroll:true})
+      document.querySelector('#learn').scrollIntoView({behavior:reduced.matches?'instant':'smooth'})
+    }
+  }
+
+  const fontScale = width=>Math.min(1.42,Math.max(.8,width/685))
+  const columnCount = width=>Math.floor(width*.65/(7.2*fontScale(width)))
   function prepareRows(){
     const separators = ['  +  ', '  →  ', '  /  ', '  *  ']
-    const phrase = terms.map((term,i) => term + separators[i % separators.length]).join('')
+    // Lay out the background vocabulary, then reserve one intact lesson per row.
+    const phrase = terms.map((term,i)=>term+separators[i%separators.length]).join('')
     const prepared = Pretext.prepareWithSegments(phrase.repeat(4),font)
-    rows = Pretext.layoutWithLines(prepared, 520, 16).lines.map(line => line.text)
+    const lines = Pretext.layoutWithLines(prepared,520,16).lines
+    const titles = [...topics.keys()]
+    const vocabulary = new Set([...terms,...titles])
+    const count = columnCount(canvas.clientWidth)
+    rows = lines.map((line,i)=>{
+      const title = titles[i%titles.length]
+      const background = line.text+' '+lines[(i+1)%lines.length].text
+      const room = Math.max(0,count-title.length)
+      const center = Math.round(room*(.5+.22*Math.sin(i*2.4)))
+      // Keep multi-word terms intact and record their exact positions for the gust.
+      const gaps = [...background.matchAll(/[+→/*]/g)].filter(m=>m.index+2<=room)
+      const gap = gaps.sort((a,b)=>Math.abs(a.index-center)-Math.abs(b.index-center))[0]
+      const split = gap ? gap.index+1 : 0
+      const row = background.slice(0,split)+' '+title+' + '+background.slice(split).trimStart()
+      const candidates = []
+      for(const match of row.matchAll(/[^+→/*]+/g)){
+        const text = match[0].trim()
+        const from = match.index+match[0].indexOf(text)
+        const to = from+text.length
+        if(vocabulary.has(text) && from>0 && to<=count) candidates.push({from,to,text})
+      }
+      return {row,candidates}
+    })
     render()
   }
 
-  const home = document.querySelector('#home')
+
   const fallen = []
   let gust = null
   home.addEventListener('namepulseend',()=>{
-    if(gust || reduced.matches || !visible || !rows.length) return
+    if(gust || !visible || !rows.length) return
     const choices = []
     render(choices)
     if(!choices.length) return
     const word = choices[Math.floor(Math.random()*choices.length)]
+    if(reduced.matches) return drop({...word,x:canvas.clientWidth/2,y:0})
     gust = {word,start:performance.now(),released:false}
     sync()
   })
 
   function drop(word){
-    const node = document.createElement('span')
+    const linked = topics.has(word.text)
+    const node = document.createElement(linked?'button':'span')
     node.className = 'fallen-word'
-    node.setAttribute('aria-hidden','true')
-    node.textContent = word.text
+    if(linked){
+      node.type = 'button'
+      node.disabled = true
+      labelLink(node,word.text)
+    }else{
+      node.textContent = word.text
+    }
     home.append(node)
 
     const bounds = home.getBoundingClientRect()
     const source = canvas.getBoundingClientRect()
     const button = motion.getBoundingClientRect()
+    const room = Math.max(button.left-bounds.left,bounds.right-button.right)-32
+    if(node.offsetWidth>room) node.style.fontSize = Math.max(9,(room-(linked?14:0))/(word.text.length*.61))+'px'
     const half = node.offsetWidth/2
     const x = source.left-bounds.left+word.x
     const floor = button.top + button.height/2
     const height = Math.max(0,floor-source.top-word.y)
-    node.style.top = (floor-bounds.top)+'px' 
+    node.style.top = (floor-bounds.top)+'px'
 
     // Land near the source, leaving room for playback and earlier words.
     let landing
@@ -138,6 +188,7 @@ function createWaterfall(canvas, ctx, motion) {
       }
       if(after>=0 || reduced.matches || !node.isConnected){
         node.style.transform = ''
+        if(linked) node.disabled = false
         return
       }
       const stretch = Math.min(1,t/.16)
@@ -151,7 +202,7 @@ function createWaterfall(canvas, ctx, motion) {
   function render(choices) {
     if (!rows.length) return
     const width = canvas.clientWidth, height = canvas.clientHeight
-    const unit = Math.min(1.42, Math.max(.8,width/685))
+    const unit = fontScale(width)
     const radius = Math.min(180,width*.27)
     const t = elapsed / 1000
     const spacing = 16*unit
@@ -167,7 +218,7 @@ function createWaterfall(canvas, ctx, motion) {
     }
     ctx.fillStyle = gradient
     const speed = t*2.35
-    const count = Math.floor(width*.65/(7.2*unit))
+    const count = columnCount(width)
     const start = Math.floor(speed)
     // The pressure front moves through the letters; no wind overlay is drawn.
     let front, squeeze, push, target
@@ -195,20 +246,13 @@ function createWaterfall(canvas, ctx, motion) {
       if(age>=release+recovery) gust = null
     }
     for(let i=-Math.ceil(height*.1/spacing);i<height*1.1/spacing;i++){
-      const row = rows[((i-start)%rows.length+rows.length)%rows.length]
+      const {row,candidates} = rows[((i-start)%rows.length+rows.length)%rows.length]
       const v = (i+speed-start)*spacing/height
       const phase = 8*v-t*.52
       const missing = fallen.filter(word=>word.row===i-start)
-      if(choices && v>.28 && v<.58){
-        for(const match of row.matchAll(/[A-Za-z0-9]+(?:-[A-Za-z]+)*/g)){
-          const from = match.index, to = from+match[0].length
-          if(from>=count*.17 && to<=count*.83 && to-from>=3){
-            if(missing.some(word=>word.from===from)) continue
-            const u = (from+to-1)/(2*count)
-            const x = .5+(u-.5)*(.64+.08*Math.cos(phase))+.072*Math.sin(phase)
-            const y = v+.062*Math.sin(8*x+4*v-t*.44)+.027*Math.cos(12*x-t*.48)
-            choices.push({row:i-start,from,to,text:match[0],x:x*width,y:y*height})
-          }
+      if(choices && v>.18 && v<.7){
+        for(const term of candidates){
+          if(!missing.some(word=>word.from===term.from)) choices.push({...term,row:i-start})
         }
       }
       for(let j=0;j<count;j++){
@@ -253,7 +297,8 @@ function createWaterfall(canvas, ctx, motion) {
           const gain = lens.strength * (1-distance)**3
           const scale = 1 + gain*(1-5*distance) - 2*lens.strength*distance**2*(1-distance)**2
           ctx.save()
-          ctx.translate(lens.x+dx*(1+gain),lens.y+dy*(1+gain))
+          const gx = lens.x+dx*(1+gain), gy = lens.y+dy*(1+gain)
+          ctx.translate(gx,gy)
           ctx.scale(scale,scale)
           ctx.globalAlpha += (1-ctx.globalAlpha)*gain
           ctx.fillText(glyph,0,0)
@@ -291,7 +336,7 @@ function createWaterfall(canvas, ctx, motion) {
     const scale = Math.min(2,devicePixelRatio,1700/Math.max(canvas.clientWidth,canvas.clientHeight))
     canvas.width = Math.round(canvas.clientWidth*scale)
     canvas.height = Math.round(canvas.clientHeight*scale)
-    render()
+    if(rows.length) prepareRows()
   }).observe(canvas)
 }
 

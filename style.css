@@ -36,9 +36,22 @@ output{font-size:.6875rem;color:#ccceda;white-space:nowrap}
 #about{overflow:hidden;align-items:center;padding:7vw var(--pad);border-top:1px solid #ffffff25;display:grid;grid-template-columns:50% 1fr;gap:7%;background:radial-gradient(ellipse at 26% 48%,#121632,transparent 49%)}
 #about .art{width:100%}
 #about canvas{left:-10%}
-#about .controls{left:50%}
+#about .controls{left:50%;gap:2px}
+#about .controls button{
+  display:grid;place-items:center;border:0;color:#aab1c6;
+  transition:color .2s;
+}
+#about .controls button:is(:hover,:focus-visible){color:#84e6ee}
+#about .controls svg{
+  width:15px;height:15px;fill:none;stroke:currentColor;
+  stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;
+}
+#about output{font-size:10px;color:#999fb3;letter-spacing:0}
 h2{margin-bottom:22px;font-size:1.75rem;line-height:1.2;letter-spacing:-.04em;font-weight:480}
 #about p{max-width:56ch;margin-bottom:14px}
+#about .lab-link{color:#84e6ee;text-decoration:underline;text-underline-offset:3px}
+#about .lab-link:hover{color:#fff}
+#about .stack{font:11px/1.65 Plex,monospace;color:#b0bfff;margin:20px 0 0}
 footer{font-size:.75rem}small{color:#b2b3bf}
 @media(max-width:760px){
 header,footer{padding:22px var(--pad);font-size:.75rem}
@@ -72,18 +85,64 @@ h2{margin-bottom:18px}
 }
 
 h1{position:relative;width:fit-content}
-h1 span{display:block}
+.name-trigger{
+  display:block;position:relative;width:auto;height:auto;border:0;border-radius:0;
+  font:inherit;letter-spacing:inherit;text-align:left;color:inherit;
+}
+.name-trigger>span:first-child{display:block}
+.name-hint{
+  position:absolute;right:-24px;bottom:calc(100% - 4px);display:flex;gap:5px;
+  color:#84e6ee;font:11px/1 Plex,monospace;letter-spacing:0;white-space:nowrap;
+  pointer-events:none;animation:hint-in .65s 1.4s both;
+}
+.hint-copy{padding-top:2px;pointer-events:auto}
+.name-hint svg{overflow:visible;stroke-width:1.35}
+.hint-curve{stroke-dasharray:1;animation:hint-draw 1s 1.6s both}
+.name-hint circle{
+  offset-path:path('M2 7 C32 -1 42 14 19 28');
+  filter:drop-shadow(0 0 4px currentColor);
+  animation:hint-follow 3.6s 1.6s 3 both;
+}
+@keyframes hint-in{from{opacity:0;transform:translateY(-4px)}}
+@keyframes hint-draw{from{stroke-dashoffset:1}}
+@keyframes hint-follow{
+  0%{offset-distance:0%;opacity:0}
+  7%,23%{opacity:1}
+  32%,100%{offset-distance:100%;opacity:0}
+}
+@media(max-width:1220px){
+  .name-hint{right:-20px;font-size:10px}
+  .hint-copy::after{content:" here"}
+  .hint-copy span{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .name-hint,.hint-curve{animation:none}
+  .name-hint circle{display:none}
+  .intro h1:hover{transform:none}
+}
 h1 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
 .fallen-word{
-  position:absolute;
+  position:absolute;z-index:2;
+  width:auto;height:40px;border:0;
+  display:inline-flex;align-items:center;gap:3px;
   translate:0 -50%;
   font:clamp(12px,1.1vw,17px)/1.1 Plex,monospace;
   color:#bceaff;
   text-shadow:0 0 10px #72abff66;
-  pointer-events:none;
   white-space:nowrap;
 }
+/* Reserve the superscript's space so landing never shifts the word. */
+.fallen-word:disabled{pointer-events:none;opacity:1}
+.fallen-word:disabled .term-icon{visibility:hidden}
+.fallen-word .term-icon{
+  display:grid;place-items:center;width:13px;height:13px;
+  transform:translateY(-.75em);border-radius:50%;
+  border:1px solid #555967;background:#10121a;color:#ff913d;
+  text-shadow:none;font:700 9px/1 Geist,sans-serif;
+}
+button.fallen-word:hover{color:#fff}
+.fallen-word:is(:hover,:focus-visible) .term-icon{border-color:#777d8c;color:#ffac68}
 @media(min-width:761px){
   #home .art{max-width:max(320px,100svh - 209px);margin-inline:auto}
 }
