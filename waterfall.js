@@ -1,0 +1,299 @@
+// Flow rows of monospaced type down a rippling surface.
+function createWaterfall(canvas, ctx, motion) {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const font = '12px Plex, monospace'
+  const terms = [
+    // Agents and language models
+    'AI Agents', 'LLMs', 'Transformer', 'RAG', 'Agent Harness', 'Guardrails',
+    'Inference', 'Distillation', 'Embeddings', 'Evaluation', 'Quantization',
+    'KV Caching', 'Indexing', 'Tool Calling', 'Agent Memory', 'MCP',
+    'Planning', 'ReAct', 'Orchestration', 'Multi-Agent Systems', 'Routing',
+    'Function Calling', 'Structured Outputs', 'Human Feedback', 'Tool Use',
+    'Context Engineering', 'Prompt Chaining', 'Agent Loops', 'A2A',
+    // Architecture and training
+    'Self-Attention', 'Tokenization', 'Encoder', 'Decoder', 'Softmax',
+    'Multi-Head Attention', 'Context Window', 'RoPE', 'LayerNorm',
+    'Mixture of Experts', 'Cross-Attention', 'Neural Networks', 'BPE',
+    'Gradient Descent', 'Backpropagation', 'Pretraining', 'Fine-Tuning',
+    'LoRA', 'QLoRA', 'RLHF', 'DPO', 'PPO', 'Reward Models', 'Alignment',
+    'Synthetic Data', 'Transfer Learning', 'SFT', 'Loss Functions',
+    // Retrieval and generation
+    'Vector Search', 'Chunking', 'Reranking', 'Semantic Search', 'BM25',
+    'Hybrid Search', 'Vector Databases', 'Cosine Similarity', 'GraphRAG',
+    'Knowledge Graphs', 'HNSW', 'Query Expansion', 'Grounding', 'FAISS',
+    'Decoding', 'Top-K', 'Top-P', 'Temperature', 'Beam Search',
+    'Multimodal AI', 'Diffusion Models', 'Vision Transformers', 'CLIP',
+    // Serving, evaluation and reliability
+    'Model Serving', 'Batching', 'FlashAttention', 'Prefix Caching',
+    'Speculative Decoding', 'Tensor Parallelism', 'vLLM', 'Throughput',
+    'Latency', 'Tokens per Second', 'Model Compression', 'LLMOps',
+    'LLM-as-a-Judge', 'Calibration', 'Precision', 'Recall', 'F1 Score',
+    'Hallucination', 'Faithfulness', 'Benchmarking', 'Position Bias',
+    'Observability', 'Tracing', 'Safety Evals', 'Red Teaming', 'AI Safety'
+  ]
+  let rows = [], visible = true, paused = true
+  let elapsed = 0, last = 0, request = 0
+
+  const lens = { x: 0, y: 0, strength: 0, active: false }
+  let lensFrame = 0
+  function easeLens(){
+    const target = Number(lens.active)
+    lens.strength += (target-lens.strength)*.2
+    if (Math.abs(target-lens.strength)<.005) lens.strength = target
+    if (paused) render()
+    lensFrame = lens.strength === target ? 0 : requestAnimationFrame(easeLens)
+  }
+  function focus(event){
+    if (event.pointerType === 'touch') return
+    lens.x = event.offsetX
+    lens.y = event.offsetY
+    lens.active = true
+    if (reduced.matches) {
+      lens.strength = 1
+      render()
+    } else if (!lensFrame && (paused || lens.strength < 1)) {
+      lensFrame = requestAnimationFrame(easeLens)
+    }
+  }
+  function blurLens(){
+    lens.active = false
+    if (reduced.matches) {
+      cancelAnimationFrame(lensFrame)
+      lensFrame = lens.strength = 0
+      render()
+    } else if (!lensFrame) lensFrame = requestAnimationFrame(easeLens)
+  }
+  canvas.addEventListener('pointermove',focus)
+  canvas.addEventListener('pointerleave',blurLens)
+  canvas.addEventListener('pointercancel',blurLens)
+
+  function prepareRows(){
+    const separators = ['  +  ', '  →  ', '  /  ', '  *  ']
+    const phrase = terms.map((term,i) => term + separators[i % separators.length]).join('')
+    const prepared = Pretext.prepareWithSegments(phrase.repeat(4),font)
+    rows = Pretext.layoutWithLines(prepared, 520, 16).lines.map(line => line.text)
+    render()
+  }
+
+  const home = document.querySelector('#home')
+  const fallen = []
+  let gust = null
+  home.addEventListener('namepulseend',()=>{
+    if(gust || reduced.matches || !visible || !rows.length) return
+    const choices = []
+    render(choices)
+    if(!choices.length) return
+    const word = choices[Math.floor(Math.random()*choices.length)]
+    gust = {word,start:performance.now(),released:false}
+    sync()
+  })
+
+  function drop(word){
+    const node = document.createElement('span')
+    node.className = 'fallen-word'
+    node.setAttribute('aria-hidden','true')
+    node.textContent = word.text
+    home.append(node)
+
+    const bounds = home.getBoundingClientRect()
+    const source = canvas.getBoundingClientRect()
+    const button = motion.getBoundingClientRect()
+    const half = node.offsetWidth/2
+    const x = source.left-bounds.left+word.x
+    const floor = button.top + button.height/2
+    const height = Math.max(0,floor-source.top-word.y)
+    node.style.top = (floor-bounds.top)+'px' 
+
+    // Land near the source, leaving room for playback and earlier words.
+    let landing
+    while(landing === undefined){
+      const slots = []
+      for(let center=half+12;center<bounds.width-half-12;center+=4){
+        if(center+half>button.left-bounds.left-16 && center-half<button.right-bounds.left+16) continue
+        if(fallen.every(item=>Math.abs(item.center-center)>item.half+half+14)) slots.push(center)
+      }
+      if(slots.length) landing = slots.reduce((a,b)=>Math.abs(a-x)<Math.abs(b-x)?a:b)
+      else if(fallen.length) fallen.shift().node.remove()
+      else landing = bounds.width/2
+    }
+    node.style.left = (landing-half)+'px'
+    fallen.push({...word,node,center:landing,half})
+
+    // Launch upward, then let the same gravity carry the word to the controls.
+    const gravity = 680
+    const rise = Math.min(56,source.width*.085)
+    const launch = Math.sqrt(2*gravity*rise)
+    const speed = Math.sqrt(2*gravity*(height+rise))
+    const impact = (launch+speed)/gravity
+    const start = performance.now()
+    function fall(now){
+      const t = (now-start)/1000
+      let y = height+launch*t-gravity*t*t/2
+      let after = t-impact
+      for(const restitution of [.16,.045]){
+        if(after<0) break
+        const velocity = speed*restitution
+        y = velocity*after-gravity*after*after/2
+        after -= 2*velocity/gravity
+      }
+      if(after>=0 || reduced.matches || !node.isConnected){
+        node.style.transform = ''
+        return
+      }
+      const stretch = Math.min(1,t/.16)
+      const dx = (x-landing)*Math.max(0,1-t/impact)
+      node.style.transform = 'translate('+dx+'px,'+(-y)+'px) rotate('+(dx*.06)+'deg) scale(' + (.66+.34*stretch) + ')'
+      requestAnimationFrame(fall)
+    }
+    fall(start)
+  }
+
+  function render(choices) {
+    if (!rows.length) return
+    const width = canvas.clientWidth, height = canvas.clientHeight
+    const unit = Math.min(1.42, Math.max(.8,width/685))
+    const radius = Math.min(180,width*.27)
+    const t = elapsed / 1000
+    const spacing = 16*unit
+    ctx.save()
+    ctx.scale(canvas.width/width,canvas.height/height)
+    ctx.clearRect(0,0,width,height)
+    ctx.globalCompositeOperation = 'lighter'
+    ctx.font = 12*unit+'px Plex,monospace'
+    ctx.textAlign = 'center'
+    const gradient = ctx.createLinearGradient(width*.16,0,width*.84,height*.96)
+    for (const [stop,color] of [[0,'#5e69ff'],[.24,'#50f8fa'],[.42,'#889bff'],[.6,'#d497ff'],[.78,'#ff8aa7'],[1,'#ffc367']]){
+      gradient.addColorStop(stop,color)
+    }
+    ctx.fillStyle = gradient
+    const speed = t*2.35
+    const count = Math.floor(width*.65/(7.2*unit))
+    const start = Math.floor(speed)
+    // The pressure front moves through the letters; no wind overlay is drawn.
+    let front, squeeze, push, target
+    if(gust){
+      target = gust.word
+      const v = (target.row+speed)*spacing/height
+      const u = (target.from+target.to-1)/(2*count)
+      const phase = 8*v-t*.52
+      const x = .5+(u-.5)*(.64+.08*Math.cos(phase))+.072*Math.sin(phase)
+      const y = v+.062*Math.sin(8*x+4*v-t*.44)+.027*Math.cos(12*x-t*.48)
+      const age = Math.max(0,performance.now()-gust.start)
+      const buildup = 1100, hold = 300, recovery = 600
+      const release = buildup + hold
+      const travel = Math.min(1,age/buildup)
+      const recoil = Math.min(1,Math.max(0,(age-release)/recovery))
+      front = width*((x+.12)*travel-.12)
+      push = Math.min(58,width*.09)*Math.min(1,travel*4)*(1-recoil)**2
+      squeeze = Math.sin(Math.max(0,travel-.35)/.65*Math.PI/2)**2*(1-recoil)**3
+      target.x = x*width
+      target.y = y*height
+      if(age>=release && !gust.released){
+        gust.released = true
+        drop({...target,x:target.x+push})
+      }
+      if(age>=release+recovery) gust = null
+    }
+    for(let i=-Math.ceil(height*.1/spacing);i<height*1.1/spacing;i++){
+      const row = rows[((i-start)%rows.length+rows.length)%rows.length]
+      const v = (i+speed-start)*spacing/height
+      const phase = 8*v-t*.52
+      const missing = fallen.filter(word=>word.row===i-start)
+      if(choices && v>.28 && v<.58){
+        for(const match of row.matchAll(/[A-Za-z0-9]+(?:-[A-Za-z]+)*/g)){
+          const from = match.index, to = from+match[0].length
+          if(from>=count*.17 && to<=count*.83 && to-from>=3){
+            if(missing.some(word=>word.from===from)) continue
+            const u = (from+to-1)/(2*count)
+            const x = .5+(u-.5)*(.64+.08*Math.cos(phase))+.072*Math.sin(phase)
+            const y = v+.062*Math.sin(8*x+4*v-t*.44)+.027*Math.cos(12*x-t*.48)
+            choices.push({row:i-start,from,to,text:match[0],x:x*width,y:y*height})
+          }
+        }
+      }
+      for(let j=0;j<count;j++){
+        const u = j/count
+        const fold = 6*u+phase
+        const x = .5+(u-.5)*(.64+.08*Math.cos(phase))+.072*Math.sin(phase)
+        const y = v+.062*Math.sin(8*x+4*v-t*.44)+.027*Math.cos(12*x-t*.48)
+        const fade = Math.max(0,Math.min(1,(y-.035)*6,(.995-y)*7,u*7,(1-u)*7,(.9-x)*12))
+        if (!fade) continue
+        ctx.globalAlpha = fade*(.68+.3*Math.cos(fold+.7))
+        const glyph = row[j%row.length]
+        const dx = x*width - lens.x, dy = y*height - lens.y
+        const distance = (dx*dx+dy*dy)/(radius*radius)
+        if(missing.some(word=>j>=word.from && j<word.to)) continue
+        if(gust){
+          const localX = x*width-target.x, localY = y*height-target.y
+          const drift = (x*width-front)/(.18*width)
+          const wind = push*Math.exp(-drift*drift-(localY/(8*spacing))**2)
+          const pressure = squeeze*Math.exp(-((localX/(8*spacing))**2)-(localY/(6*spacing))**2)
+          const selected = i-start===target.row && j>=target.from && j<target.to
+          if(selected){
+            const position = j-(target.from+target.to-1)/2
+            ctx.save()
+            ctx.translate(x*width+wind+(position*5*unit-localX)*squeeze,
+              y*height-localY*squeeze)
+            ctx.scale(1-.29*squeeze,1-.2*squeeze)
+            ctx.globalAlpha += (1-ctx.globalAlpha)*squeeze
+            if(squeeze>.45) ctx.fillStyle='#bceaff'
+            ctx.fillText(glyph,0,0)
+            ctx.restore()
+          }else{
+            ctx.save()
+            ctx.translate(x*width+wind-localX*.29*pressure,y*height-localY*.44*pressure)
+            ctx.scale(1-.18*pressure,1-.23*pressure)
+            ctx.fillText(glyph,0,0)
+            ctx.restore()
+          }
+          continue
+        }
+        if (lens.strength && distance < 1) {
+          // Spread nearby letters as well as enlarging them to preserve spacing.
+          const gain = lens.strength * (1-distance)**3
+          const scale = 1 + gain*(1-5*distance) - 2*lens.strength*distance**2*(1-distance)**2
+          ctx.save()
+          ctx.translate(lens.x+dx*(1+gain),lens.y+dy*(1+gain))
+          ctx.scale(scale,scale)
+          ctx.globalAlpha += (1-ctx.globalAlpha)*gain
+          ctx.fillText(glyph,0,0)
+          ctx.restore()
+        } else {
+          ctx.fillText(glyph,x*width,y*height)
+        }
+      }
+    }
+    ctx.restore()
+  }
+  function step(now){
+    if(!last || now-last>=30){
+      if(last && !paused) elapsed+=Math.min(80,now-last)
+      last=now
+      render()
+    }
+    if(!paused || gust) request=requestAnimationFrame(step)
+  }
+  function sync(){
+    cancelAnimationFrame(request)
+    last=0
+    motion.textContent=paused?'▶':'Ⅱ'
+    motion.setAttribute('aria-label',paused?'Play waterfall':'Pause waterfall')
+    if(visible && (!paused || gust))request=requestAnimationFrame(step)
+  }
+  motion.onclick=()=>{paused=!paused;sync()}
+  reduced.onchange=()=>{if(reduced.matches){paused=true;gust=null;sync();render()}}
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(!visible && gust){gust=null;render()}sync()}).observe(canvas)
+  document.fonts.load(font).then(prepareRows,prepareRows)
+  sync()
+  new ResizeObserver(()=>{
+    gust = null
+    for(const word of fallen.splice(0)) word.node.remove()
+    const scale = Math.min(2,devicePixelRatio,1700/Math.max(canvas.clientWidth,canvas.clientHeight))
+    canvas.width = Math.round(canvas.clientWidth*scale)
+    canvas.height = Math.round(canvas.clientHeight*scale)
+    render()
+  }).observe(canvas)
+}
+
+const homeCanvas = document.querySelector('#home .art canvas')
+createWaterfall(homeCanvas,homeCanvas.getContext('2d'),document.querySelector('#motion'))

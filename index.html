@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shekhar Chaudhary — AI Engineer</title>
+<meta name="description" content="Shekhar Chaudhary, AI engineer in the San Francisco Bay Area. Focused on AI agents, retrieval systems, and evaluation.">
+<link rel="icon" href="mark.svg">
+<script defer src="vendor/pretext.js"></script>
+<script defer src="waterfall.js"></script>
+<script defer src="sculpture.js"></script>
+<link rel="stylesheet" href="style.css">
+<script defer src="site.js"></script>
+<script defer src="name.js"></script>
+<link rel="stylesheet" href="lessons.css">
+<script defer src="lessons.js"></script>
+</head>
+<body>
+<main>
+<section id="home">
+<header>
+<div class="location"><i></i><span class="city" aria-live="off">San Francisco</span><time aria-live="off"></time></div>
+<a href="https://github.com/shekharchaudhary">GitHub <span>↗</span></a>
+</header>
+<div class="stage">
+<div class="intro">
+<div class="role">AI Engineer</div>
+<h1><span>Shekhar Chaudhary</span></h1>
+<p>I build AI agents and retrieval systems, and design evaluations to find out where they fail.</p>
+<a class="action" href="#about">About me <span>↓</span></a>
+</div>
+<div class="art">
+<canvas aria-hidden="true"></canvas>
+<div class="controls">
+<button id="motion" aria-label="Play waterfall">▶</button>
+</div>
+</div>
+</div>
+</section>
+<section id="about" class="content">
+<div class="art">
+<canvas aria-hidden="true"></canvas>
+<div class="controls">
+<button aria-label="Previous sculpture">←</button>
+<output>01 / 03</output>
+<button aria-label="Next sculpture">→</button>
+</div>
+</div>
+<div class="bio">
+<h2>About me</h2>
+<p>I'm Shekhar, an AI engineer based in the San Francisco Bay Area. I work across Python, TypeScript, React, Next.js, and Swift.</p>
+<p>My current focus is evaluation. When an AI answer is wrong, I want to know whether the system found the wrong source, misread the right one, or got a bad grade from the evaluator.</p>
+<a class="action" href="https://github.com/shekharchaudhary">Find me on GitHub <span>↗</span></a>
+<a class="learn-link" href="#learn">How AI works ↓</a></div>
+</section>
+<section id="learn" aria-labelledby="learn-title">
+  <div class="role">Visual lessons</div>
+  <div class="lesson-heading">
+    <h2 id="learn-title">How AI works</h2>
+    <div id="topics" role="group" aria-label="Choose a lesson"></div>
+  </div>
+  <div class="lesson-shell">
+    <div class="lesson-figure">
+      <div id="examples" role="group" aria-label="Change the example"></div>
+      <svg id="diagram" viewBox="0 0 480 300" role="img" aria-label="Lesson diagram"></svg>
+      <small id="legend"></small>
+    </div>
+    <div class="lesson-copy">
+      <small id="step-count"></small>
+      <div aria-live="polite" aria-atomic="true">
+        <h3 id="step-title"></h3>
+        <p id="step-text"></p>
+      </div>
+      <div id="judge" hidden>
+        <div id="choices" role="group" aria-label="Choose the better answer"></div>
+        <p id="verdict" role="status"></p>
+      </div>
+      <details id="deeper">
+        <summary>Look closer</summary>
+        <p id="technical"></p>
+        <a id="reading" target="_blank" rel="noopener"></a>
+      </details>
+    </div>
+    <div class="transport">
+      <div class="timeline"><div id="progress"></div></div>
+      <button id="play-lesson">Play</button>
+      <div id="steps" role="group" aria-label="Jump to a step"></div>
+      <button id="previous-step" aria-label="Previous step">←</button>
+      <button id="next-step" aria-label="Next step">→</button>
+    </div>
+  </div>
+</section>
+</main>
+<footer><small>© 2026 Shekhar Chaudhary</small><a href="#home">Back to top ↑</a></footer>
+</body>
+</html>

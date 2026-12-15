@@ -1,0 +1,214 @@
+.learn-link{display:inline-block;margin:18px 0 0 20px;color:#bbcaff}
+#learn{padding:clamp(56px,7vw,110px) var(--pad);--accent:#84f3eb;--step-color:#ff913d;--signal:var(--step-color);background:radial-gradient(ellipse at 28% 49%,#121632,transparent 47%)}
+.lesson-heading,.transport,#steps,#topics,#examples{display:flex;align-items:center;gap:8px}
+.lesson-heading{justify-content:space-between;margin:14px 0 36px;flex-wrap:wrap;gap:12px}
+#learn h2{margin:0;transform:none}
+#learn button{border:0;font:500 .75rem Geist,Arial,sans-serif;letter-spacing:-.01em;transition:background .25s,color .25s}
+#topics,#examples{gap:20px;width:fit-content}
+#topics button,#examples button{width:auto;display:inline-flex;align-items:center;gap:7px;color:#adb4c9}
+#topics button:before,#examples button:before{content:'';width:5px;height:5px;border-radius:50%;background:transparent}
+#topics button[aria-pressed=true],#examples button[aria-pressed=true]{color:var(--accent)}
+#topics button[aria-pressed=true]:before,#examples button[aria-pressed=true]:before{background:var(--accent);box-shadow:0 0 9px #67ffe6a6}
+#topics button:hover,#examples button:hover{color:var(--accent)}
+#learn #play-lesson{width:auto;background:#f8f8fa;color:#090a11;border-radius:40px;padding:0 16px}
+#learn #play-lesson:hover{background:#b9ceff}
+.lesson-shell{display:grid;grid-template-columns:50% 43%;column-gap:7%;row-gap:34px;align-items:center}
+.lesson-figure{text-align:center}
+#examples{margin:auto}
+#examples button{font:.6875rem Plex,monospace}
+#diagram{display:block;width:100%;max-width:545px;margin:6px auto 14px;overflow:visible}
+#diagram rect{stroke:none}
+#diagram .scan rect{fill:#ae97ff30}
+#diagram .process-label{fill:#fff6e9;font-weight:560}
+#diagram .source{fill:#ded1ff}
+#diagram .verified{fill:#83efbb}
+#diagram .processing{fill:var(--signal)}
+#diagram .search-action{animation:ignite 3s 2.7s both}
+#diagram .search-icon{animation:find 1.5s 2.85s ease-in-out 2}
+@keyframes ignite{
+  0%,100%{filter:drop-shadow(0 0 0 transparent)}
+  20%,67%{filter:drop-shadow(0 0 9px #ff792d70)}
+}
+@keyframes find{
+  0%,100%{transform:translate(0,0)}
+  30%{transform:translate(-3px,-2px)}
+  65%{transform:translate(4px,1px)}
+}
+#diagram text{font:500 13px Geist,Arial,sans-serif;letter-spacing:0;fill:#f2f5ff}
+#diagram .caption{font:10px Plex,monospace;fill:#b6c4e1;letter-spacing:.025em}
+#diagram .focus-label,#diagram .ice-label,#diagram .context-label,#diagram .answer-label{fill:#09192a;font-weight:620}
+#diagram .bright{fill:var(--accent)}
+#diagram .large{font-size:21px;letter-spacing:-.04em}
+#diagram .typed{font:18px Plex,monospace;fill:#84f4bf}
+#diagram .trace,#diagram .traveler{fill:none;stroke:currentColor;stroke-linecap:round}
+#diagram .trace{opacity:.4;stroke-dasharray:100;animation:draw-path 1s var(--delay) both}
+#diagram .traveler{color:var(--signal);stroke-dasharray:6 94;animation:travel 1.5s var(--delay) ease-in-out 2 both;filter:drop-shadow(0 0 3px currentColor)}
+#learn.transformer{--accent:#9bdfff;--signal:#bdadff}
+.transformer #diagram rect[fill="url(#process)"]{fill:url(#glass)}
+.transformer #diagram .process-label{fill:#c7caff;font-weight:500}
+#diagram .weight{font:460 14px Geist,Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.025em;fill:#bec6df}
+#diagram .prediction-prompt{font-size:18px;font-weight:460;letter-spacing:-.025em}
+#diagram .score-name,#diagram .score-value{font-weight:440;fill:#bec6df;text-anchor:start}
+#diagram .score-value{text-anchor:end;font-variant-numeric:tabular-nums}
+#diagram .leading{fill:#84e6ee;font-weight:560}
+#diagram .main-weight{font-weight:600;fill:#91e6ff}
+#diagram .attention-flow .trace{opacity:.72}
+#diagram .attention-flow .traveler{color:inherit;stroke-width:4;stroke-dasharray:.01 110;filter:none;animation:attention-dot 2s var(--delay) ease-in-out 2 both}
+@keyframes attention-dot{
+  0%{stroke-dashoffset:0;opacity:0}
+  12%,88%{opacity:1}
+  100%{stroke-dashoffset:-100;opacity:0}
+}
+#diagram .token-flow .traveler{color:inherit}
+#diagram .token-flow .trace{opacity:.36}
+#diagram .token rect{animation:token-light 1.2s var(--activation) ease-in-out}
+#diagram .focus-token rect{animation-duration:1.65s;animation-iteration-count:2}
+@keyframes token-light{
+  0%,100%{filter:brightness(1) drop-shadow(0 0 0 transparent)}
+  50%{filter:brightness(1.12) drop-shadow(0 0 5px color-mix(in srgb,var(--hue) 36%,transparent))}
+}
+#diagram .scene{animation:arrive .45s ease-out both}
+#diagram .cue{animation:arrive .9s var(--delay) cubic-bezier(.22,.66,.25,1) both}
+#diagram .orbit{animation:turn 7s ease-in-out both}
+#diagram .bead{fill:var(--signal);filter:drop-shadow(0 0 4px var(--signal))}
+#diagram .grow,#diagram .rise{transform-box:fill-box;transform-origin:left bottom;animation:grow 1.1s var(--delay) ease-out both}
+#diagram .rise{animation-name:rise}
+#diagram .position{fill:#a0acc8;letter-spacing:0}
+#diagram .scan{animation:scan 3.6s ease-in-out both}
+@keyframes arrive{from{opacity:0;transform:translate(var(--dx,0px),var(--dy,5px))}}
+@keyframes turn{from{transform:rotate(-32deg)}to{transform:rotate(42deg)}}
+@keyframes draw-path{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes travel{0%{stroke-dashoffset:6;opacity:0}25%,70%{opacity:1}100%{stroke-dashoffset:-95;opacity:0}}
+@keyframes scan{0%,32%{opacity:0;transform:translateY(-59px)}45%{opacity:1;transform:translateY(-59px)}74%{transform:translateY(59px)}100%{transform:translateY(0)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes rise{from{transform:scaleY(0)}}
+#learn[data-paused] #diagram *{animation-play-state:paused}
+#learn small{font:.625rem/1.55 Plex,monospace;color:#a6b5d4}
+#learn #step-count{color:var(--step-color);text-transform:uppercase;letter-spacing:.15em}
+.step-reel{display:inline-grid;overflow:hidden;vertical-align:bottom}
+.step-reel span{grid-area:1/1}
+#step-count [data-step="1"]{color:#62b0ff}
+#step-count [data-step="2"]{color:#C4FF47}
+#step-count [data-step="3"]{color:#38F5F2}
+#step-count [data-step="4"]{color:#FF646B}
+.lesson-copy h3{font-weight:480;font-size:1.25rem;letter-spacing:-.035em;line-height:1.25;margin:14px 0;text-wrap:balance}
+#learn p{max-width:48ch;text-wrap:pretty}
+#deeper{margin-top:18px}
+#deeper summary{display:inline-flex;gap:8px;align-items:center;color:#acc8fa;cursor:pointer;list-style:none;font-size:.75rem}
+#deeper summary::-webkit-details-marker{display:none}
+#deeper summary:before{content:'+';font:15px Plex,monospace}
+#deeper[open] summary:before{content:'−'}
+#learn #technical{margin:12px 0;color:#b5bed2}
+#reading{color:var(--accent);font-size:.6875rem}
+#reading:hover{text-decoration:underline}
+.transport{position:relative;grid-column:1/-1;padding:12px 0}
+.timeline{position:absolute;bottom:0;left:0;width:100%;height:1px;background:#ffffff0d}
+#progress{height:100%;background:linear-gradient(90deg,#ffbb77,var(--step-color));transform-origin:left}
+#steps{flex:1;gap:4px;margin:0 18px}
+#steps button{flex:1;width:auto;color:#aab5cd;font-size:.6875rem}
+#steps button[aria-current]{color:var(--step-color);font-weight:650}
+#steps button:hover{color:white}
+#learn button:disabled{opacity:.35;cursor:default}
+#play-lesson{min-width:90px}
+#play-lesson:before{content:'▶';font-size:9px;margin-right:8px}
+#play-lesson[data-playing]:before{content:'Ⅱ'}
+#learn #previous-step,#learn #next-step{font-size:18px}
+@media(max-width:900px){
+  #learn{background:radial-gradient(ellipse at 50% 36%,#121632,transparent 54%)}
+  .lesson-shell{grid-template-columns:1fr;row-gap:20px}
+  #diagram{max-width:475px}
+  .lesson-heading{margin-bottom:20px}
+  .lesson-copy{min-height:190px}
+  #learn p{max-width:58ch}
+  .lesson-copy h3{margin:10px 0}
+  #deeper{margin-top:12px}
+  .transport{flex-wrap:wrap;padding-top:0}
+  #steps{order:-1;flex:1 0 100%;margin:0;gap:0}
+  #play-lesson{margin-right:auto}
+  #diagram .caption{font-size:13px}
+  #diagram text{font-size:16px}
+}
+@media(max-width:480px){
+  #learn #steps button{font-size:.625rem}
+  .lesson-copy{min-height:212px}
+}
+@media(prefers-reduced-motion:reduce){
+  #learn #diagram *{animation:none}
+  #diagram .traveler{display:none}
+}
+
+/* Keep the answer identities attached to the cards as they exchange places. */
+#diagram .swap-answer{animation:swap-order 1.55s 1.8s cubic-bezier(.4,0,.2,1) both}
+#diagram .up{--shift:-80px;--arc:58px}
+#diagram .down{--shift:80px;--arc:-33px}
+@keyframes swap-order{
+  0%{transform:translate(0,0)}
+  50%{transform:translate(var(--arc),calc(var(--shift) / 2))}
+  100%{transform:translateY(var(--shift))}
+}
+#diagram .swap-answer .reply-body{animation:fold-reply 1.55s 1.8s ease-in-out both;transform-origin:110px center}
+@keyframes fold-reply{
+  0%,100%{opacity:1;transform:scaleX(1)}
+  26%,74%{opacity:0;transform:scaleX(.1)}
+}
+#diagram .flip-label{font:12px Plex,monospace;fill:#a9eaff}
+#choices{display:flex;gap:10px;margin-top:15px}
+#choices button{width:auto;padding:0 16px;border-radius:22px;background:#1c2640;color:#e5efff}
+#choices button:hover,#choices button[aria-pressed=true]{background:#84e6ee;color:#09192a}
+#learn #verdict:not(:empty){margin-top:12px;color:#bdeaff}
+@media(max-width:420px){
+  #topics{gap:12px}
+  #topics button{font-size:11px;gap:5px}
+}
+@media(prefers-reduced-motion:reduce){
+  #diagram .swap-answer{transform:translateY(var(--shift))}
+}
+
+#diagram .guard-email{font:14px Plex,monospace;fill:#ffc39b}
+#diagram .privacy-scan{transform-origin:left;transform-box:fill-box;animation:grow 1.15s .32s ease-in-out both}
+#diagram .guard-outline,#diagram .guard-mark{
+  fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;
+  stroke-dasharray:100;stroke-width:1.5;animation:draw-path 1.05s var(--delay) ease-out both
+}
+#diagram .guard-mark{stroke-width:2.6;animation-delay:calc(var(--delay) + .85s)}
+#topics{display:grid;gap:0}
+#topics button{justify-content:flex-start}
+#learn #next-step.next-topic{width:auto;font-size:.72rem;color:var(--accent)}
+@media(min-width:701px){
+  #topics{grid-template-columns:repeat(6,max-content);column-gap:clamp(8px,calc(10vw - 62px),20px);margin-left:auto}
+  #topics button{justify-content:flex-end;text-align:right}
+  #topics button:nth-child(7){grid-column:2}
+  #topics button:nth-child(12){grid-column:4}
+}
+@media(max-width:700px){
+  #topics{width:100%;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:4px}
+  #topics button{justify-content:flex-end;text-align:right;line-height:1.22}
+  #topics button:before{flex-shrink:0}
+  #topics button:nth-child(13){grid-column:2}
+}
+#diagram .clock-hand{
+  transform-origin:0 0;
+  animation:clock-sweep 1.35s var(--delay) cubic-bezier(.22,.7,.2,1) both
+}
+@keyframes clock-sweep{from{transform:rotate(-360deg)}to{transform:rotate(0)}}
+#diagram .rag-line{stroke-linecap:round;stroke-dasharray:100;animation:draw-path .85s var(--delay) ease-out both}
+#diagram .rag-sweep{opacity:0;animation:rag-search 1.5s .65s ease-in-out}
+@keyframes rag-search{
+  0%{transform:translateY(0)}
+  20%,80%{opacity:.8}
+  100%{transform:translateY(172px)}
+}
+#diagram .vector-distance{
+  stroke-width:1.7;stroke-linecap:round;stroke-dasharray:100;
+  animation:draw-path .85s var(--delay) ease-out both
+}
+#diagram .vector-ring{animation:vector-search 1.15s 2.65s cubic-bezier(.22,.7,.2,1) both}
+@keyframes vector-search{from{transform:scale(.1);opacity:0}to{transform:scale(1);opacity:.55}}
+#diagram .inference-meter{animation:fill-meter 1.25s var(--delay) cubic-bezier(.22,.7,.2,1) both}
+@keyframes fill-meter{from{stroke-dasharray:0 100}}
+#diagram .student-curve{
+  stroke-dasharray:100;stroke-linecap:round;stroke-linejoin:round;
+  animation:draw-path 2.72s .35s linear both
+}
+#diagram .quant-snap{transform:translateX(var(--shift));animation:quant-snap 1.1s 1s cubic-bezier(.22,.7,.2,1) both}
+@keyframes quant-snap{from{transform:translateX(0)}}
