@@ -1,6 +1,6 @@
 # Shekhar Chaudhary — AI Engineer
 
-Single-page portfolio inspired by [TypeSafe AI](https://typesafe.ai/). The bio is based on [Shekhar’s profile](https://github.com/shekharchaudhary) and [AI Evaluation Lab](https://github.com/shekharchaudhary/ai-evaluation-lab).
+The bio is based on [Shekhar’s profile](https://github.com/shekharchaudhary) and [AI Evaluation Lab](https://github.com/shekharchaudhary/ai-evaluation-lab).
 
 Open `index.html` directly or run `python3 -m http.server 8000` and visit http://localhost:8000. No build or external services are required.
 
