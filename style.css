@@ -21,21 +21,21 @@ header a span{margin-left:5px}
 .intro>*{pointer-events:auto}
 .role{text-transform:uppercase;color:#b0bfff;font-size:.625rem;letter-spacing:.18em;gap:11px}
 .role:before{content:'';width:26px;height:1px;background:currentColor}
-h1{font-size:clamp(1.875rem,3vw,2.75rem);line-height:1.12;font-weight:480;letter-spacing:-.052em;margin:16px 0 14px -.04em}
+h1{font-size:clamp(1.875rem,3vw,2.75rem);line-height:1.12;font-weight:480;letter-spacing:-.052em;margin:16px 0 6px -.04em}
 p{color:#ced0dc;font-size:.8125rem;line-height:1.7;font-weight:420;letter-spacing:.003em}
 .highlights{
-  display:flex;flex-wrap:wrap;gap:6px 1.6em;overflow:hidden;
-  margin:0 0 18px;padding:0;list-style:none;
-  color:#bac6e6;font:460 .6875rem/1.5 Geist,Arial,sans-serif;letter-spacing:.01em;
+  display:flex;flex-wrap:wrap;gap:4px 1.2em;overflow:hidden;
+  margin:0 0 16px;padding:0;list-style:none;
+  color:#b4bed5;font:420 .625rem/1.4 Geist,Arial,sans-serif;letter-spacing:.01em;
 }
-.highlights li{display:flex;align-items:center;gap:4px;position:relative;white-space:nowrap}
+.highlights li{display:flex;align-items:center;gap:3px;position:relative;white-space:nowrap}
 .highlights li+li::before{
-  content:"";position:absolute;left:-.8em;width:1px;height:.9em;background:#505772;
+  content:"";position:absolute;left:-.6em;width:1px;height:.8em;background:#42495f;
 }
 .highlights abbr{text-decoration:none}
-.highlights svg{color:#84e6ee}
-@media(max-width:440px),(min-width:761px) and (max-width:850px){
-  .highlights{max-width:27em}
+.highlights svg{width:1.1em;height:1.1em;color:#ff913d}
+@media(max-width:380px){
+  .highlights{max-width:25em}
 }
 .intro p{max-width:26em;width:95%}
 .action{display:inline-flex;align-items:center;margin-top:24px;padding:0 18px;min-height:42px;gap:16px;background:#f8f8fa;color:#090a11;border-radius:40px;font-size:.75rem;font-weight:560}
