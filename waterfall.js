@@ -117,8 +117,65 @@ function createWaterfall(canvas, ctx, motion) {
   }
 
 
+  // A low-resolution layer softens the wisps without blurring the lettering.
+  function createMist(){
+    if(matchMedia('(forced-colors: active)').matches) return null
+    const layer = document.createElement('canvas')
+    layer.setAttribute('aria-hidden','true')
+    layer.style.cssText = 'inset:0;width:100%;height:100%;pointer-events:none'
+    const bounds = home.getBoundingClientRect()
+    const name = home.querySelector('.name-trigger').getBoundingClientRect()
+    const source = canvas.getBoundingClientRect()
+    const x0 = name.left-bounds.left+name.width*.36
+    const y0 = name.top-bounds.top+name.height*.55
+    layer.width = Math.ceil(bounds.width/2)
+    layer.height = Math.ceil(bounds.height/2)
+    const fog = layer.getContext('2d')
+    fog.scale(.5,.5)
+    const puff = fog.createRadialGradient(0,0,0,0,0,1)
+    puff.addColorStop(0,'#bbeaff')
+    puff.addColorStop(.42,'#a2baff70')
+    puff.addColorStop(1,'#b9aaff00')
+    fog.fillStyle = puff
+    home.append(layer)
+
+    function draw(x,y,progress,age){
+      fog.clearRect(0,0,bounds.width,bounds.height)
+      const dx = source.left-bounds.left+x-x0
+      const dy = source.top-bounds.top+y-y0
+      const length = Math.hypot(dx,dy)
+      const time = age/1000
+      const fade = Math.min(1,age/180)*Math.max(0,1-(age-850)/550)
+      fog.save()
+      fog.translate(x0,y0)
+      fog.rotate(Math.atan2(dy,dx))
+      for(let strand=0;strand<3;strand++){
+        for(let i=0;i<64;i++){
+          const tail = i/64
+          const u = progress-tail*.68
+          if(u<=0) break
+          const phase = u*12-time*8+strand*2.1
+          const curl = Math.sin(phase)+.45*Math.sin(phase*2.4+time*3)
+          const radius = 6+u*10+tail*12
+          fog.save()
+          fog.translate(u*length,curl*(4+u*10)-tail*16)
+          fog.scale(radius*1.65,radius)
+          fog.globalAlpha = .032*fade*Math.sin(Math.PI*tail)*Math.min(1,length/400)
+          fog.fillRect(-1,-1,2,2)
+          fog.restore()
+        }
+      }
+      fog.restore()
+    }
+    return {draw,remove:()=>layer.remove()}
+  }
+
   const fallen = []
   let gust = null
+  function clearGust(){
+    gust?.mist?.remove()
+    gust = null
+  }
   home.addEventListener('namepulseend',()=>{
     if(gust || !visible || !rows.length) return
     const choices = []
@@ -126,7 +183,7 @@ function createWaterfall(canvas, ctx, motion) {
     if(!choices.length) return
     const word = choices[Math.floor(Math.random()*choices.length)]
     if(reduced.matches) return drop({...word,x:canvas.clientWidth/2,y:0})
-    gust = {word,start:performance.now(),released:false}
+    gust = {word,start:performance.now(),released:false,mist:createMist()}
     sync()
   })
 
@@ -220,7 +277,7 @@ function createWaterfall(canvas, ctx, motion) {
     const speed = t*2.35
     const count = columnCount(width)
     const start = Math.floor(speed)
-    // The pressure front moves through the letters; no wind overlay is drawn.
+    // The mist follows the same clock as the pressure front.
     let front, squeeze, push, target
     if(gust){
       target = gust.word
@@ -239,11 +296,13 @@ function createWaterfall(canvas, ctx, motion) {
       squeeze = Math.sin(Math.max(0,travel-.35)/.65*Math.PI/2)**2*(1-recoil)**3
       target.x = x*width
       target.y = y*height
+      if(age<release) gust.mist?.draw(target.x+push,target.y,travel,age)
       if(age>=release && !gust.released){
+        gust.mist?.remove()
         gust.released = true
         drop({...target,x:target.x+push})
       }
-      if(age>=release+recovery) gust = null
+      if(age>=release+recovery) clearGust()
     }
     for(let i=-Math.ceil(height*.1/spacing);i<height*1.1/spacing;i++){
       const {row,candidates} = rows[((i-start)%rows.length+rows.length)%rows.length]
@@ -326,12 +385,12 @@ function createWaterfall(canvas, ctx, motion) {
     if(visible && (!paused || gust))request=requestAnimationFrame(step)
   }
   motion.onclick=()=>{paused=!paused;sync()}
-  reduced.onchange=()=>{if(reduced.matches){paused=true;gust=null;sync();render()}}
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(!visible && gust){gust=null;render()}sync()}).observe(canvas)
+  reduced.onchange=()=>{if(reduced.matches){paused=true;clearGust();sync();render()}}
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(!visible && gust){clearGust();render()}sync()}).observe(canvas)
   document.fonts.load(font).then(prepareRows,prepareRows)
   sync()
   new ResizeObserver(()=>{
-    gust = null
+    clearGust()
     for(const word of fallen.splice(0)) word.node.remove()
     const scale = Math.min(2,devicePixelRatio,1700/Math.max(canvas.clientWidth,canvas.clientHeight))
     canvas.width = Math.round(canvas.clientWidth*scale)
