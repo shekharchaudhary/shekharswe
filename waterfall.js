@@ -117,55 +117,66 @@ function createWaterfall(canvas, ctx, motion) {
   }
 
 
-  // A low-resolution layer softens the wisps without blurring the lettering.
+  // Smooth, repeating noise for the large billows and finer wisps.
+  function smokeNoise(){
+    const field = Float32Array.from({length:4096},()=>Math.random()*2-1)
+    return (x,y)=>{
+      const i = Math.floor(x), j = Math.floor(y)
+      const a = i&63, b = (i+1)&63, top = (j&63)*64, bottom = ((j+1)&63)*64
+      x -= i
+      y -= j
+      x *= x*(3-2*x)
+      y *= y*(3-2*y)
+      return (1-y)*(field[top+a]*(1-x)+field[top+b]*x)
+        + y*(field[bottom+a]*(1-x)+field[bottom+b]*x)
+    }
+  }
+
+  // Keep a shallow fog bank centered on the name, independent of the chosen word.
   function createMist(){
     if(matchMedia('(forced-colors: active)').matches) return null
-    const layer = document.createElement('canvas')
-    layer.setAttribute('aria-hidden','true')
-    layer.style.cssText = 'inset:0;width:100%;height:100%;pointer-events:none'
     const bounds = home.getBoundingClientRect()
     const name = home.querySelector('.name-trigger').getBoundingClientRect()
-    const source = canvas.getBoundingClientRect()
-    const x0 = name.left-bounds.left+name.width*.36
-    const y0 = name.top-bounds.top+name.height*.55
-    layer.width = Math.ceil(bounds.width/2)
-    layer.height = Math.ceil(bounds.height/2)
+    const left = name.left-bounds.left+name.width*.30
+    const span = Math.min(bounds.width-left,name.width*1.65)
+    const height = name.height*2.4
+    const layer = document.createElement('canvas')
+    layer.setAttribute('aria-hidden','true')
+    layer.style.cssText = 'pointer-events:none;left:'+left+'px;top:'+
+      (name.top-bounds.top+(name.height-height)/2)+'px;width:'+span+'px;height:'+height+'px'
+    // Render just the strip at half resolution for soft edges.
+    const w = layer.width = Math.ceil(span/2)
+    const h = layer.height = Math.ceil(height/2)
     const fog = layer.getContext('2d')
-    fog.scale(.5,.5)
-    const puff = fog.createRadialGradient(0,0,0,0,0,1)
-    puff.addColorStop(0,'#bbeaff')
-    puff.addColorStop(.42,'#a2baff70')
-    puff.addColorStop(1,'#b9aaff00')
-    fog.fillStyle = puff
+    const image = fog.createImageData(w,h)
+    const noise = smokeNoise()
     home.append(layer)
 
-    function draw(x,y,progress,age){
-      fog.clearRect(0,0,bounds.width,bounds.height)
-      const dx = source.left-bounds.left+x-x0
-      const dy = source.top-bounds.top+y-y0
-      const length = Math.hypot(dx,dy)
-      const time = age/1000
-      const fade = Math.min(1,age/180)*Math.max(0,1-(age-850)/550)
-      fog.save()
-      fog.translate(x0,y0)
-      fog.rotate(Math.atan2(dy,dx))
-      for(let strand=0;strand<3;strand++){
-        for(let i=0;i<64;i++){
-          const tail = i/64
-          const u = progress-tail*.68
-          if(u<=0) break
-          const phase = u*12-time*8+strand*2.1
-          const curl = Math.sin(phase)+.45*Math.sin(phase*2.4+time*3)
-          const radius = 6+u*10+tail*12
-          fog.save()
-          fog.translate(u*length,curl*(4+u*10)-tail*16)
-          fog.scale(radius*1.65,radius)
-          fog.globalAlpha = .032*fade*Math.sin(Math.PI*tail)*Math.min(1,length/400)
-          fog.fillRect(-1,-1,2,2)
-          fog.restore()
+    function draw(progress){
+      const t = progress*2.5
+      const fade = Math.sin(Math.PI*progress)**.8
+      for(let i=0;i<w;i++){
+        const u = i/w
+        const edge = Math.min(1,u*9,(1-u)*5)
+        const drift = (u-.21-.36*progress)/(.32+.22*progress)
+        const opacity = 92*fade*edge*edge*(3-2*edge)*Math.exp(-drift*drift)
+        // Warp two overlapping currents moving at different speeds.
+        const x = i/h-t*.64
+        for(let j=0;j<h;j++){
+          const y = j/h-.5
+          const roll = noise(x*2,y*3+t*.28)
+          const vx = x+.19*noise(x*3+t*.6,y*4)
+          const vy = y+.13*roll
+          const density = .5+.32*noise(vx*5,vy*7+t*.35)
+            +.16*noise(vx*11+t*.4,vy*14)+.07*noise(vx*24,vy*29)
+          const k = (j*w+i)*4
+          image.data[k] = 185
+          image.data[k+1] = 204
+          image.data[k+2] = 230
+          image.data[k+3] = opacity*density*Math.exp(-32*vy*vy)*(1-4*y*y)
         }
       }
-      fog.restore()
+      fog.putImageData(image,0,0)
     }
     return {draw,remove:()=>layer.remove()}
   }
@@ -287,7 +298,7 @@ function createWaterfall(canvas, ctx, motion) {
       const x = .5+(u-.5)*(.64+.08*Math.cos(phase))+.072*Math.sin(phase)
       const y = v+.062*Math.sin(8*x+4*v-t*.44)+.027*Math.cos(12*x-t*.48)
       const age = Math.max(0,performance.now()-gust.start)
-      const buildup = 1100, hold = 300, recovery = 600
+      const buildup = 1650, hold = 500, recovery = 600
       const release = buildup + hold
       const travel = Math.min(1,age/buildup)
       const recoil = Math.min(1,Math.max(0,(age-release)/recovery))
@@ -296,7 +307,7 @@ function createWaterfall(canvas, ctx, motion) {
       squeeze = Math.sin(Math.max(0,travel-.35)/.65*Math.PI/2)**2*(1-recoil)**3
       target.x = x*width
       target.y = y*height
-      if(age<release) gust.mist?.draw(target.x+push,target.y,travel,age)
+      if(age<release) gust.mist?.draw(age/release)
       if(age>=release && !gust.released){
         gust.mist?.remove()
         gust.released = true
