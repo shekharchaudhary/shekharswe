@@ -152,9 +152,12 @@ function createWaterfall(canvas, ctx, motion) {
     const noise = smokeNoise()
     home.append(layer)
 
-    function draw(progress){
+    function draw(age,afterJump){
+      const progress = age/release
       const t = progress*2.5
-      const fade = Math.sin(Math.PI*progress)**.8
+      const fadeIn = Math.sin(Math.min(1,progress*2)*Math.PI/2)
+      const fadeOut = Math.min(1,Math.max(0,afterJump-linger)/dissolve)
+      const fade = fadeIn*Math.cos(Math.PI/2*fadeOut)**2
       for(let i=0;i<w;i++){
         const u = i/w
         const edge = Math.min(1,u*9,(1-u)*5)
@@ -182,9 +185,15 @@ function createWaterfall(canvas, ctx, motion) {
   }
 
   const fallen = []
+  const buildup = 1650, hold = 500, recovery = 600
+  const release = buildup + hold
+  const linger = 250, dissolve = 1600
+  // Let the fog keep drifting after the letters recover, even when paused.
+  let mist = null
   let gust = null
   function clearGust(){
-    gust?.mist?.remove()
+    mist?.remove()
+    mist = null
     gust = null
   }
   home.addEventListener('namepulseend',()=>{
@@ -194,7 +203,11 @@ function createWaterfall(canvas, ctx, motion) {
     if(!choices.length) return
     const word = choices[Math.floor(Math.random()*choices.length)]
     if(reduced.matches) return drop({...word,x:canvas.clientWidth/2,y:0})
-    gust = {word,start:performance.now(),released:false,mist:createMist()}
+    clearGust()
+    const start = performance.now()
+    mist = createMist()
+    if(mist) mist.start = start
+    gust = {word,start,released:false}
     sync()
   })
 
@@ -288,7 +301,7 @@ function createWaterfall(canvas, ctx, motion) {
     const speed = t*2.35
     const count = columnCount(width)
     const start = Math.floor(speed)
-    // The mist follows the same clock as the pressure front.
+    // The pressure front recovers independently of the fog.
     let front, squeeze, push, target
     if(gust){
       target = gust.word
@@ -298,8 +311,6 @@ function createWaterfall(canvas, ctx, motion) {
       const x = .5+(u-.5)*(.64+.08*Math.cos(phase))+.072*Math.sin(phase)
       const y = v+.062*Math.sin(8*x+4*v-t*.44)+.027*Math.cos(12*x-t*.48)
       const age = Math.max(0,performance.now()-gust.start)
-      const buildup = 1650, hold = 500, recovery = 600
-      const release = buildup + hold
       const travel = Math.min(1,age/buildup)
       const recoil = Math.min(1,Math.max(0,(age-release)/recovery))
       front = width*((x+.12)*travel-.12)
@@ -307,13 +318,12 @@ function createWaterfall(canvas, ctx, motion) {
       squeeze = Math.sin(Math.max(0,travel-.35)/.65*Math.PI/2)**2*(1-recoil)**3
       target.x = x*width
       target.y = y*height
-      if(age<release) gust.mist?.draw(age/release)
       if(age>=release && !gust.released){
-        gust.mist?.remove()
+        if(mist) mist.jump = performance.now()
         gust.released = true
         drop({...target,x:target.x+push})
       }
-      if(age>=release+recovery) clearGust()
+      if(age>=release+recovery) gust = null
     }
     for(let i=-Math.ceil(height*.1/spacing);i<height*1.1/spacing;i++){
       const {row,candidates} = rows[((i-start)%rows.length+rows.length)%rows.length]
@@ -384,20 +394,27 @@ function createWaterfall(canvas, ctx, motion) {
     if(!last || now-last>=30){
       if(last && !paused) elapsed+=Math.min(80,now-last)
       last=now
-      render()
+      if(!paused || gust) render()
+      if(mist){
+        const afterJump = mist.jump == null ? 0 : now-mist.jump
+        if(afterJump>=linger+dissolve){
+          mist.remove()
+          mist = null
+        }else mist.draw(Math.max(0,now-mist.start),afterJump)
+      }
     }
-    if(!paused || gust) request=requestAnimationFrame(step)
+    if(!paused || gust || mist) request=requestAnimationFrame(step)
   }
   function sync(){
     cancelAnimationFrame(request)
     last=0
     motion.textContent=paused?'▶':'Ⅱ'
     motion.setAttribute('aria-label',paused?'Play waterfall':'Pause waterfall')
-    if(visible && (!paused || gust))request=requestAnimationFrame(step)
+    if(visible && (!paused || gust || mist))request=requestAnimationFrame(step)
   }
   motion.onclick=()=>{paused=!paused;sync()}
   reduced.onchange=()=>{if(reduced.matches){paused=true;clearGust();sync();render()}}
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(!visible && gust){clearGust();render()}sync()}).observe(canvas)
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(!visible && (gust || mist)){clearGust();render()}sync()}).observe(canvas)
   document.fonts.load(font).then(prepareRows,prepareRows)
   sync()
   new ResizeObserver(()=>{

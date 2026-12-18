@@ -63,9 +63,8 @@ output{font-size:.6875rem;color:#ccceda;white-space:nowrap}
 #about output{font-size:10px;color:#999fb3;letter-spacing:0}
 h2{margin-bottom:22px;font-size:1.75rem;line-height:1.2;letter-spacing:-.04em;font-weight:480}
 #about p{max-width:56ch;margin-bottom:14px}
-#about .lab-link{color:#84e6ee;text-decoration:underline;text-underline-offset:3px}
-#about .lab-link:hover{color:#fff}
-#about .stack{font:11px/1.65 Plex,monospace;color:#b0bfff;margin:20px 0 0}
+#about .stack{margin-top:20px;color:#ced0dc;font:11px/1.65 Plex,monospace;text-wrap:balance}
+#about .stack .role{margin-bottom:6px}
 footer{font-size:.75rem}small{color:#b2b3bf}
 @media(max-width:760px){
 header,footer{padding:22px var(--pad);font-size:.75rem}
